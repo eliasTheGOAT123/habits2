@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُتتبع العادات الذكي | HabitFlow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --success: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 { font-weight: 800; font-size: 2rem; color: var(--primary); margin-bottom: 5px; }
+        .subtitle { color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Suggestions Card */
+        .suggestion-card {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            padding: 20px;
+            border-radius: var(--radius);
+            color: white;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .suggestion-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .suggestion-text { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; min-height: 28px;}
+        
+        .btn-suggestion {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .btn-suggestion:hover { background: rgba(255, 255, 255, 0.3); }
+
+        /* Input Area */
+        .input-group {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .time-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .add-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .add-btn:hover { background-color: var(--primary-dark); transform: translateY(-1px); }
+
+        /* Habits List */
+        .habits-list { list-style: none; display: flex; flex-direction: column; gap: 15px; }
+
+        .habit-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            border-right: 4px solid transparent;
+        }
+
+        .habit-card.active { border-right-color: var(--primary); }
+        .habit-card.completed { border-right-color: var(--success); opacity: 0.8; }
+
+        .habit-info { flex: 1; }
+        .habit-name { font-weight: 700; font-size: 1.1rem; margin-bottom: 5px; }
+        .habit-timer { font-size: 0.9rem; color: var(--text-muted); font-family: monospace; }
+        
+        .habit-actions { display: flex; gap: 8px; align-items: center; }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .btn-play { background-color: #e0e7ff; color: var(--primary); }
+        .btn-play:hover { background-color: #c7d2fe; }
+        
+        .btn-delete { background-color: #fee2e2; color: var(--danger); }
+        .btn-delete:hover { background-color: #fecaca; }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .habit-card { animation: slideUp 0.3s ease-out; }
+
+        /* Progress Bar inside Card */
+        .progress-bar-bg {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: #f3f4f6;
+            width: 100%;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 1s linear;
+            width: 0%;
+        }
+        .habit-card.completed .progress-bar-fill { background: var(--success); }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>HabitFlow</h1>
+            <p class="subtitle">ابنِ عاداتك، راقب وقتك، حقق أهدافك</p>
+        </header>
+
+        <section class="suggestion-card">
+            <div id="suggestionText" class="suggestion-text">هل تحتاج إلى إلهام؟</div>
+            <button onclick="generateSuggestion()" class="btn-suggestion">✨ اقترح عليّ عادة</button>
+        </section>
+
+        <section class="input-group">
+            <input type="text" id="habitInput" placeholder="ما هي العادة الجديدة؟ (مثال: قراءة كتاب)">
+            <div class="time-input-container">
+                <input type="number" id="timeInput" placeholder="الدقائق" min="1" max="180">
+                <span style="color: var(--text-muted); font-size: 0.9rem; white-space: nowrap;">مدة الجلسة</span>
+            </div>
+            <button onclick="addHabit()" class="add-btn">إضافة العادة</button>
+        </section>
+
+        <ul id="habitList" class="habits-list">
+            </ul>
+    </div>
+
+    <script>
+        // --- البيانات والتهيئة ---
+        let habits = JSON.parse(localStorage.getItem('habits')) || [];
+        
+        const suggestions = [
+            "شرب كوب ماء فور الاستيقاظ",
+            "قراءة 10 صفحات من كتاب",
+            "تأمل لمدة 5 دقائق",
+            "المشي لمدة 15 دقيقة",
+            "ترتيب المكتب",
+            "كتابة يوميات الامتنان",
+            "تعلم 3 كلمات لغة جديدة",
+            "الابتعاد عن الهاتف لمدة ساعة",
+            "ممارسة تمرين الضغط",
+            "تحضير وجبة صحية لغد"
+        ];
+
+        // --- الوظائف الأساسية ---
+
+        function renderHabits() {
+            const list = document.getElementById('habitList');
+            list.innerHTML = '';
+
+            habits.forEach(habit => {
+                const percentage = ((habit.totalTime - habit.timeLeft) / habit.totalTime) * 100;
+                const isCompleted = habit.timeLeft <= 0;
+                
+                const li = document.createElement('li');
+                li.className = `habit-card ${habit.isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`;
+                
+                li.innerHTML = `
+                    <div class="habit-info">
+                        <div class="habit-name">${habit.name}</div>
+                        <div class="habit-timer">
+                            ${isCompleted ? '✅ تم الإنجاز!' : formatTime(habit.timeLeft)}
+                        </div>
+                    </div>
+                    <div class="habit-actions">
+                        ${!isCompleted ? `
+                            <button onclick="toggleTimer('${habit.id}')" class="icon-btn btn-play">
+                                ${habit.isActive ? '⏸' : '▶'}
+                            </button>
+                        ` : ''}
+                        <button onclick="deleteHabit('${habit.id}')" class="icon-btn btn-delete">✕</button>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" style="width: ${percentage}%"></div>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+            saveData();
+        }
+
+        function addHabit() {
+            const nameInput = document.getElementById('habitInput');
+            const timeInput = document.getElementById('timeInput');
+            
+            const name = nameInput.value.trim();
+            const minutes = parseInt(timeInput.value);
+
+            if (!name) return alert('الرجاء كتابة اسم العادة');
+            if (!minutes || minutes <= 0) return alert('الرجاء تحديد وقت صحيح');
+
+            const newHabit = {
+                id: Date.now().toString(),
+                name: name,
+                totalTime: minutes * 60, // تحويل لثواني
+                timeLeft: minutes * 60,
+                isActive: false
+            };
+
+            habits.unshift(newHabit); // إضافة للأعلى
+            nameInput.value = '';
+            timeInput.value = '';
+            renderHabits();
+        }
+
+        function deleteHabit(id) {
+            if(confirm('هل أنت متأكد من حذف هذه العادة؟')) {
+                habits = habits.filter(h => h.id !== id);
+                renderHabits();
+            }
+        }
+
+        function toggleTimer(id) {
+            const habit = habits.find(h => h.id === id);
+            if (habit) {
+                // إيقاف كل المؤقتات الأخرى للتركيز (اختياري، يمكن إزالته لتشغيل متعدد)
+                habits.forEach(h => { if(h.id !== id) h.isActive = false; });
+                
+                habit.isActive = !habit.isActive;
+                renderHabits();
+            }
+        }
+
+        function generateSuggestion() {
+            const randomIndex = Math.floor(Math.random() * suggestions.length);
+            const suggestion = suggestions[randomIndex];
+            
+            // تأثير حركي بسيط
+            const textEl = document.getElementById('suggestionText');
+            textEl.style.opacity = 0;
+            setTimeout(() => {
+                textEl.innerText = suggestion;
+                textEl.style.opacity = 1;
+                
+                // ملء الحقل تلقائياً لتسهيل الاستخدام
+                document.getElementById('habitInput').value = suggestion;
+                document.getElementById('timeInput').value = 15; // وقت افتراضي
+            }, 200);
+        }
+
+        // --- منطق المؤقت (Global Timer) ---
+        
+        setInterval(() => {
+            let needsUpdate = false;
+            
+            habits.forEach(habit => {
+                if (habit.isActive && habit.timeLeft > 0) {
+                    habit.timeLeft--;
+                    needsUpdate = true;
+                    
+                    if (habit.timeLeft <= 0) {
+                        habit.isActive = false;
+                        habit.timeLeft = 0;
+                        // تشغيل صوت تنبيه بسيط (اختياري)
+                        // new Audio('notification.mp3').play().catch(e=>{});
+                    }
+                }
+            });
+
+            if (needsUpdate) {
+                renderHabits();
+            }
+        }, 1000);
+
+        // --- أدوات مساعدة ---
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function saveData() {
+            localStorage.setItem('habits', JSON.stringify(habits));
+        }
+
+        // التشغيل الأولي
+        renderHabits();
+
+    </script>
+</body>
+</html>
